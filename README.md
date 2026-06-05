@@ -92,8 +92,8 @@ pytest tests/ -v
 ## Integration with Multica
 
 ```python
-from rag.retriever import RAGRetriever
-from rag.compression import CompressionLayer
+from src.retriever import RAGRetriever
+from src.compression import CompressionLayer
 
 # Initialize with workspace context
 retriever = RAGRetriever(workspace_id="your-workspace-id")
@@ -104,9 +104,14 @@ context = retriever.get_context(
     max_tokens=2000
 )
 
-# Compress if needed
+# Compress retrieved text if needed
 compressor = CompressionLayer()
-compressed = compressor.compress(context, target_tokens=1500)
+compressed = compressor.compress(
+    content="\n".join(r.document.content for r in context.results),
+    content_type="issue",
+    age_hours=200,
+    target_ratio=0.5,
+)
 ```
 
 ## Requirements
